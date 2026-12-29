@@ -44,16 +44,17 @@ import androidx.compose.ui.unit.sp
 import heatcareadmin.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.Image
+import com.heat.care.admin.core.theme.HeatError
 
 @Composable
 fun LoginScreen(
     onSignIn: (username: String, password: String) -> Unit = { _, _ -> },
-    isLoading: Boolean = false
+    isLoading: Boolean = false,
+    supabaseError: String? = null
 ) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
 
     val colors = MaterialTheme.colorScheme
@@ -136,7 +137,6 @@ fun LoginScreen(
                         value = username,
                         onValueChange = {
                             username = it
-                            errorMessage = null
                             infoMessage = null
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -156,7 +156,6 @@ fun LoginScreen(
                         value = password,
                         onValueChange = {
                             password = it
-                            errorMessage = null
                             infoMessage = null
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -189,11 +188,11 @@ fun LoginScreen(
                         }
                     )
 
-                    if (errorMessage != null) {
+                    if (supabaseError != null) {
                         Text(
-                            text = errorMessage!!,
-                            color = colors.error,
-                            fontSize = 13.sp
+                            text = supabaseError,
+                            color = HeatError,
+                            style = MaterialTheme.typography.bodySmall
                         )
                     }
 
@@ -207,21 +206,8 @@ fun LoginScreen(
 
                     Button(
                         onClick = {
-                            errorMessage = when {
-                                username.isBlank() ->
-                                    "Please enter your username."
+                            onSignIn(username.trim(), password)
 
-                                password.isBlank() ->
-                                    "Please enter your password."
-
-                                else -> null
-                            }
-
-                            if (errorMessage == null) {
-                                infoMessage =
-                                    "Authentication will be connected in the next milestone."
-                                onSignIn(username.trim(), password)
-                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
